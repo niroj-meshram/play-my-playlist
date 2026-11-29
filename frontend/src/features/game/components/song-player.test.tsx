@@ -144,6 +144,30 @@ describe('SongPlayer', () => {
     expect(yt.calls.at(-1)).toBe('cue:zzzzzzzzzzz@0');
   });
 
+  it('loads the current song again when the player is rebuilt', async () => {
+    const yt = fakeYouTube();
+    const { connection } = fakeConnection();
+    const view = await mount(yt, connection);
+    expect(yt.calls).toEqual(['cue:abcdefghijk@0']);
+
+    // Any rebuild of the YouTube player (here: a new loader) must not lose the song.
+    view.rerender(
+      <SongPlayer
+        target={target}
+        connection={connection}
+        isLeader
+        mode="LEADER_ONLY"
+        loadApi={() => yt.loadApi()}
+      />,
+    );
+    await act(async () => {});
+    yt.ready();
+    expect(yt.calls).toEqual(['cue:abcdefghijk@0', 'destroy', 'cue:abcdefghijk@0']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Play song' }));
+    expect(yt.calls.at(-1)).toBe('play');
+  });
+
   it('stops the song when the round moves on, and cleans up on unmount', async () => {
     const yt = fakeYouTube();
     const { connection } = fakeConnection();

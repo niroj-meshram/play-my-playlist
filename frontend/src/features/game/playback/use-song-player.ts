@@ -46,6 +46,11 @@ export function useSongPlayer(
   useEffect(() => {
     isLeaderRef.current = isLeader;
   }, [isLeader]);
+  /**
+   * The latest song the server wants, kept for a rebuilt player: a new controller must
+   * start on it, because the effect below only runs when the song itself changes.
+   */
+  const targetRef = useRef<PlaybackTarget | null>(null);
 
   useEffect(() => {
     const controller = new SongPlayback({
@@ -63,6 +68,8 @@ export function useSongPlayer(
       serverNow,
     });
     controllerRef.current = controller;
+    // A rebuilt player must start on the current song, or "Play song" would do nothing.
+    controller.setTarget(targetRef.current);
 
     let player: YouTubePlayer | null = null;
     let cancelled = false;
@@ -103,11 +110,11 @@ export function useSongPlayer(
   const videoId = target?.videoId;
   const startedAtMs = target?.startedAtMs;
   useEffect(() => {
-    controllerRef.current?.setTarget(
+    targetRef.current =
       roundNumber !== undefined && videoId !== undefined
         ? { roundNumber, videoId, ...(startedAtMs === undefined ? {} : { startedAtMs }) }
-        : null,
-    );
+        : null;
+    controllerRef.current?.setTarget(targetRef.current);
   }, [roundNumber, videoId, startedAtMs]);
 
   const play = useCallback(() => controllerRef.current?.play(), []);
