@@ -14,6 +14,9 @@ import { REDIS_CLIENT } from './redis.constants.js';
         const logger = new Logger('Redis');
         const client = new Redis(config.get('REDIS_URL', { infer: true }), {
           maxRetriesPerRequest: 2,
+          // Resolve IPv4 and IPv6: hosted private networks (e.g. Railway's) can be IPv6-only,
+          // while ioredis defaults to IPv4. Duplicated clients (Socket.IO adapter) inherit it.
+          family: 0,
         });
         client.on('error', (error: Error) =>
           logger.warn(`Redis connection error: ${error.message}`),

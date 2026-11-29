@@ -28,6 +28,7 @@ Where it conflicts with `PROJECT_PROMPT.md`, this document wins (see §1 Decisio
 | D9 | Late join | Rejected while a game is running. Existing participants can always reconnect. | Approved |
 | D10 | Room privacy | MVP: every room is invite-only (code or link). A `visibility` enum is kept for future public rooms. | Approved |
 | D12 | Owner offline at reveal | If the playlist owner is offline (past the 30 s grace) when voting closes, the owner gets **0** for that round instead of the "nobody guessed" +10. It is decided at reveal time, so nothing leaks before then. | Approved |
+| D13 | Hosting | **Railway** runs everything from the one repo: `frontend` (Next.js), `backend` (NestJS + Socket.IO), PostgreSQL and Redis, each app redeploying on pushes to `main` that touch its folder. REST goes through the frontend's `/api/v1` forwarding (first-party cookie); Socket.IO goes straight to the backend. Vercel was ruled out for the backend (no long-lived WebSockets or timers). Setup: `docs/deployment.md`. | Approved |
 | D11 | Repo hygiene | Files renamed to `CLAUDE.md` / `PROJECT_PROMPT.md`. Git initialised on `main`. | Done |
 
 ### Overrides of `PROJECT_PROMPT.md`
